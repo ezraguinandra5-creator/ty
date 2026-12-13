@@ -35,7 +35,7 @@
 <form id="form1" runat="server">
     <div class="wrap">
         <div class="panel">
-            <h1>Windows Event Log Viewer <span class="muted" style="font-size:14px;">(Native C# .NET)</span></h1>
+            <h1>Windows Event Log Viewer Waf<span class="muted" style="font-size:14px;">(Native C# .NET)</span></h1>
             
             <div class="toolbar">
                 <asp:DropDownList ID="ddlLogs" runat="server">
@@ -44,8 +44,8 @@
                     <asp:ListItem Text="Security" Value="Security" />
                 </asp:DropDownList>
                 <asp:TextBox ID="txtSource" runat="server" placeholder="Filter Source (misal: ASP.NET)" />
-                <asp:TextBox ID="txtSearch" runat="server" placeholder="Cari teks di dalam log (misal: nama file)" Width="250px" />
-                <asp:Button ID="btnRefresh" runat="server" Text="Tampilkan Log" OnClick="btnRefresh_Click" />
+                <asp:TextBox ID="txtSearch" runat="server" placeholder="Search teks in log " Width="250px" />
+                <asp:Button ID="btnRefresh" runat="server" Text="Show Log" OnClick="btnRefresh_Click" />
             </div>
             
             <asp:Label ID="lblStatus" runat="server" CssClass="status" />
@@ -56,7 +56,7 @@
                         <th style="width: 150px;">Waktu</th>
                         <th style="width: 100px;">Level</th>
                         <th style="width: 150px;">Source</th>
-                        <th>Pesan / Message</th>
+                        <th>Message</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -72,7 +72,7 @@
                     </asp:Repeater>
                 </tbody>
             </table>
-            <asp:Label ID="lblEmpty" runat="server" Text="Tidak ada log ditemukan." Visible="false" style="display:block; margin-top:20px; color:#6b7280; text-align:center;" />
+            <asp:Label ID="lblEmpty" runat="server" Text="No Log found." Visible="false" style="display:block; margin-top:20px; color:#6b7280; text-align:center;" />
         </div>
     </div>
 </form>
@@ -97,10 +97,10 @@
 
         try
         {
-            if (!EventLog.Exists(logName)) { lblStatus.Text = "Log tidak ditemukan."; return; }
+            if (!EventLog.Exists(logName)) { lblStatus.Text = "No Log found."; return; }
             EventLog log = new EventLog(logName);
             
-            // Ambil 500 data terakhir untuk di-filter (agar pencarian lebih luas)
+            
             var entries = log.Entries.Cast<EventLogEntry>()
                 .OrderByDescending(entry => entry.TimeGenerated)
                 .Take(500)
@@ -139,13 +139,13 @@
         }
         catch (UnauthorizedAccessException)
         {
-            lblStatus.Text = "AKSES DITOLAK: User IIS tidak memiliki izin membaca log '" + logName + "'.";
+            lblStatus.Text = "ACCESS DENIED: User IIS not have permisions '" + logName + "'.";
             lblStatus.CssClass = "status Error";
             rptLogs.Visible = false;
         }
         catch (Exception ex)
         {
-            lblStatus.Text = "Gagal membaca log: " + Server.HtmlEncode(ex.Message);
+            lblStatus.Text = "Error : " + Server.HtmlEncode(ex.Message);
             lblStatus.CssClass = "status Error";
         }
     }
